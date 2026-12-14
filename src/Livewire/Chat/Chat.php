@@ -512,7 +512,8 @@ class Chat extends Component
                     'meta' => AttachmentMeta::fromUploadedFile($attachment, $mimeType)->toArray(),
                 ]);
 
-                // dd($attachment);
+                // A message-created listener may have already resolved this relation to null.
+                $message->setRelation('attachment', $attachment);
 
                 // append message to createdMessages
                 $createdMessages[] = $message;
