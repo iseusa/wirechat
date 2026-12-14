@@ -691,17 +691,14 @@ class Chat extends Component
     // helper to push message to loadedMessages
     private function pushMessage(Message $message)
     {
-        $groupKey = $this->messageGroupKey($message);
-
-        // Ensure loadedMessages is a Collection
-        $this->loadedMessages = collect($this->loadedMessages);
-
-        // Use tap to create a new group if it doesn’t exist, then push the message
-        $group = $this->loadedMessages->get($groupKey, new EloquentCollection);
-        $group->push($message);
-        $this->loadedMessages->put($groupKey, new EloquentCollection($group->values()->all()));
-
         $flat = $this->flattenLoadedMessages();
+        if ($flat->contains('id', $message->id)) {
+            return;
+        }
+
+        // Broadcasts can arrive out of order. Use the same tuple as the history queries.
+        $flat = $flat->push($message)->sortBy([['created_at', 'asc'], ['id', 'asc']])->values();
+        $this->setLoadedMessagesFromFlat($flat);
         $this->syncCursorsFromFlat($flat);
         $this->syncCanLoadFlags();
     }
