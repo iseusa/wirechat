@@ -79,6 +79,10 @@ class NotifyParticipant implements ShouldBroadcastNow
 
     public function broadcastWhen(): bool
     {
+        if ($this->participant instanceof Participant && ! $this->participant->participantable) {
+            return false;
+        }
+
         // Check if the message is not older than 60 seconds
         $isNotExpired = Carbon::parse($this->message->created_at)->gt(Carbon::now()->subMinute());
 
