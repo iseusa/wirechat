@@ -159,7 +159,7 @@ class Chat extends Component
 
             $peerParticipant = Wirechat::participantModelClass()::find($event['message']['participant_id']);
 
-            if ($peerParticipant?->isParticipantable(auth()->user())) {
+            if ($peerParticipant?->isParticipantable($this->auth)) {
                 return null;
             }
 
@@ -195,7 +195,7 @@ class Chat extends Component
             // scroll to bottom
             $this->dispatch('scroll-bottom');
 
-            $newMessage = Wirechat::messageModelClass()::find($event['message']['id']);
+            $newMessage = $this->conversation->messages()->find($event['message']['id']);
             // dd($newMessage);
 
             if (! $newMessage) {
@@ -204,7 +204,7 @@ class Chat extends Component
 
             // Make sure message does not belong to auth
 
-            if ($newMessage->participant?->isParticipantable(auth()->user())) {
+            if ($newMessage->ownedBy($this->auth)) {
                 return null;
             }
 
@@ -242,7 +242,7 @@ class Chat extends Component
             throw $th;
         }
 
-        $message = Wirechat::messageModelClass()::where('id', $messageId)->firstOrFail();
+        $message = $this->conversation->messages()->findOrFail($messageId);
 
         // check if user belongs to message
         abort_unless($this->auth->belongsToConversation($this->conversation), 403);
@@ -597,7 +597,7 @@ class Chat extends Component
             throw $th;
         }
 
-        $message = Wirechat::messageModelClass()::where('id', $messageId)->firstOrFail();
+        $message = $this->conversation->messages()->findOrFail($messageId);
 
         // make sure user is authenticated
         abort_unless(auth()->check(), 401);
@@ -635,7 +635,7 @@ class Chat extends Component
             throw $th;
         }
 
-        $message = Wirechat::messageModelClass()::where('id', $messageId)->firstOrFail();
+        $message = $this->conversation->messages()->findOrFail($messageId);
         $authParticipant = $this->conversation->participant($this->auth);
 
         // make sure user is authenticated
@@ -682,7 +682,7 @@ class Chat extends Component
         }
     }
 
-    private function messageGroupKey(Message $message): string
+    protected function messageGroupKey(Message $message): string
     {
         return Helper::formatChatDate($message->created_at);
     }
@@ -1169,7 +1169,7 @@ class Chat extends Component
     #[Computed]
     public function auth()
     {
-        return auth()->user();
+        return Wirechat::getSendable();
     }
 
     private function initializeParticipants()

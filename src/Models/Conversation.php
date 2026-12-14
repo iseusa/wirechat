@@ -432,7 +432,7 @@ class Conversation extends Model
     {
         abort_if(! $this->isPrivate(), 403, 'Message requests are only available for private conversations.');
 
-        $sender = $sender ?? auth()->user();
+        $sender = $sender ?? Wirechat::getSendable();
 
         abort_if(! $sender, 403, 'A sender is required to create a message request.');
         abort_if($recipient->belongsToConversation($this), 422, 'Participant is already in the conversation.');
@@ -567,7 +567,7 @@ class Conversation extends Model
      */
     public function scopeWithoutBlanks(Builder $builder): void
     {
-        $user = auth()->user();
+        $user = Wirechat::getSendable();
         if (! $user) {
             return;
         }
@@ -612,7 +612,7 @@ class Conversation extends Model
      */
     public function scopeWithoutCleared(Builder $builder): void
     {
-        $user = auth()->user(); // Get the authenticated user
+        $user = Wirechat::getSendable();
 
         // dd($model->id);
         // Apply the scope only if the user is authenticated
@@ -636,7 +636,7 @@ class Conversation extends Model
     {
 
         // Dynamically get the parent model (i.e., the user)
-        $user = auth()->user();
+        $user = Wirechat::getSendable();
 
         if ($user) {
             // Get the table name for conversations dynamically to avoid hardcoding.
@@ -656,7 +656,7 @@ class Conversation extends Model
     public function scopeWithDeleted(Builder $builder)
     {
         // Dynamically get the parent model (i.e., the user)
-        $user = auth()->user();
+        $user = Wirechat::getSendable();
 
         if ($user) {
             // Get the table name for conversations dynamically to avoid hardcoding.
@@ -747,7 +747,7 @@ class Conversation extends Model
      */
     public function receiverParticipant(): HasOne
     {
-        $user = auth()->user();
+        $user = Wirechat::getSendable();
 
         return $this->hasOne(Wirechat::participantModelClass())
             ->withoutParticipantable($user)
@@ -765,7 +765,7 @@ class Conversation extends Model
      */
     public function authParticipant(): HasOne
     {
-        $user = auth()->user();
+        $user = Wirechat::getSendable();
 
         return $this->hasOne(Wirechat::participantModelClass())
             ->whereParticipantable($user)
@@ -784,20 +784,20 @@ class Conversation extends Model
 
         // If it's a self conversation, return the authenticated user
         if ($this->isSelf()) {
-            return auth()->user();
+            return Wirechat::getSendable();
         }
 
         // Get participants for the current conversation
         $participants = $this->participants()->where('conversation_id', $this->id);
 
         // Try to find the receiver excluding the authenticated user
-        $receiverParticipant = $participants->withoutParticipantable(auth()->user())->first();
+        $receiverParticipant = $participants->withoutParticipantable(Wirechat::getSendable())->first();
         if ($receiverParticipant) {
             return $receiverParticipant->participantable;
         }
 
         // If no other participant is found, return the authenticated user as the receiver
-        return auth()->user();
+        return Wirechat::getSendable();
     }
 
     /**
@@ -809,7 +809,7 @@ class Conversation extends Model
     public function markAsRead(?Model $user = null)
     {
 
-        $user = $user ?? auth()->user();
+        $user = $user ?? Wirechat::getSendable();
         if ($user == null) {
 
             return null;

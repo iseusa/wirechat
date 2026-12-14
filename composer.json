@@ -1,5 +1,5 @@
 {
-    "name": "wirechat/wirechat",
+    "name": "namu/wirechat",
     "description": "A Laravel Livewire messaging app for teams with private chats and group conversations.",
     "license": "MIT",
     "autoload": {

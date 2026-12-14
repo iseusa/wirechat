@@ -120,7 +120,7 @@ class Chats extends Component
     #[Computed]
     public function auth()
     {
-        return auth()->user();
+        return Wirechat::getSendable();
     }
 
     public function pendingMessageRequestsCount(): int
@@ -165,7 +165,7 @@ class Chats extends Component
         $positions = array_flip($ids);
         $table = Wirechat::conversationModelTable();
 
-        $conversationQuery = Wirechat::conversationModelClass()::query()
+        $conversationQuery = $this->conversationsQuery()
             ->whereIn($table.'.id', $ids);
 
         if ($this->panel()->hasUnreadIndicator()) {
@@ -204,17 +204,10 @@ class Chats extends Component
         return $conversations;
     }
 
-    /**
-     * Cursor-based IDs paging:
-     * Appends older conversations; does not reshuffle existing items.
-     */
-    protected function loadConversationIds(): void
+    protected function conversationsQuery(): Builder
     {
-        $auth = auth()->user();
+        $auth = $this->auth;
         abort_if(! $auth instanceof Model, 401);
-
-        $table = Wirechat::conversationModelTable();
-        $perPage = 10;
 
         $baseQuery = Wirechat::conversationModel()->newQuery();
         $baseQuery->whereHasParticipant($auth->getKey(), $auth->getMorphClass());
@@ -233,8 +226,14 @@ class Chats extends Component
             $baseQuery->withoutDeleted()->withoutBlanks();
         }
 
-        $baseQuery = $this->panel()->applyConversationsQueryModifier($baseQuery, $auth);
+        return $this->panel()->applyConversationsQueryModifier($baseQuery, $auth);
+    }
 
+    protected function loadConversationIds(): void
+    {
+        $table = Wirechat::conversationModelTable();
+        $perPage = 10;
+        $baseQuery = $this->conversationsQuery();
         // deterministic ordering for cursor paging (3-tuple: updated_at, created_at, id)
         $baseQuery
             ->orderByDesc($table.'.updated_at')

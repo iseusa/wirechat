@@ -87,6 +87,11 @@ class WirechatService
         return new StorageService;
     }
 
+    public function getSendable(): \Illuminate\Contracts\Auth\Authenticatable|Model|null
+    {
+        return auth()->user();
+    }
+
     public function settings(Model $owner): UserSettings
     {
         return app(WirechatSettingsManager::class)->for($owner);

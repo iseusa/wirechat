@@ -292,8 +292,9 @@ class WirechatServiceProvider extends ServiceProvider
 
             if ($currentPanel->hasWebPushNotifications() && auth()->check()) {
                 $panelId = $currentPanel->getId();
-                $userId = auth()->id();
-                $encodedType = MorphClassResolver::encode(auth()->user()?->getMorphClass());
+                $sendable = \Wirechat\Wirechat\Facades\Wirechat::getSendable();
+                $userId = $sendable?->getKey();
+                $encodedType = MorphClassResolver::encode($sendable?->getMorphClass());
                 $privatePreviewDisabledTitle = json_encode(__('wirechat::chats.settings.notifications.preview_disabled.private_title'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
                 $privatePreviewDisabledBody = json_encode(__('wirechat::chats.settings.notifications.preview_disabled.private_body'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
                 $groupPreviewDisabledBody = json_encode(__('wirechat::chats.settings.notifications.preview_disabled.group_body'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);

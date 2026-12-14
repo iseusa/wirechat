@@ -362,6 +362,9 @@
                     <input type="hidden" autocomplete="false" style="display: none">
 
 
+                    @if (view()->exists('wirechat::livewire.chat.partials.textarea-input'))
+                        @include('wirechat::livewire.chat.partials.textarea-input')
+                    @else
                     @if($hasEmojiPicker)
                     {{-- Emoji Triggger icon --}}
                     <div class="w-10 hidden sm:flex max-w-fit  items-center">
@@ -603,6 +606,7 @@
 
                     </div>
 
+                    @endif
                 </form>
             </section>
 
