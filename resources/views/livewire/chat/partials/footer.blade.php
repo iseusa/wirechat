@@ -43,7 +43,7 @@
             class="dark:bg-[var(--wc-dark-secondary)]  bg-[var(--wc-light-secondary)] w-full text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4 ">
             Only admins can send messages
         </div>
-    @elseif ($conversation->isPrivate() && ! $this->canSendMessage())
+    @elseif (! $this->canSendMessage())
         <div
             class="dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)] w-full text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4">
             {{ __('wirechat::chat.messages.replies_unavailable') }}
@@ -300,7 +300,7 @@
 
                         {{-- Message being replied to --}}
                         <p class="truncate text-sm text-gray-500 dark:text-gray-200 max-w-md">
-                            {{ $replyMessage->body != '' ? $replyMessage->body : ($replyMessage->hasAttachment() ? 'Attachment' : '') }}
+                            {{ $replyMessage->body != '' ? ($replyMessage->sanitized_short_body ?? $replyMessage->body) : ($replyMessage->hasAttachment() ? 'Attachment' : '') }}
                         </p>
 
                     </section>
@@ -330,7 +330,7 @@
 
                     }
                 }" x-init="
-                    @if($hasEmojiPicker)
+                    @if($hasEmojiPicker && !view()->exists('wirechat::livewire.chat.partials.textarea-input'))
                 {{-- Emoji picture click event listener --}}
                 document.querySelector('emoji-picker')
                     .addEventListener('emoji-click', event => {

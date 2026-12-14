@@ -19,7 +19,7 @@
             'font-normal text-gray-600' => ! ($showUnreadStatus && ! $belongsToAuth),
         ])
     >
-        {{ $lastMessage->body != '' ? $lastMessage->body : ($lastMessage->isAttachment() ? '📎 '.__('wirechat::chats.labels.attachment') : '') }}
+        {{ $lastMessage->body != '' ? ($lastMessage->sanitized_short_body ?? $lastMessage->body) : ($lastMessage->isAttachment() ? '📎 '.__('wirechat::chats.labels.attachment') : '') }}
     </p>
 
     <span

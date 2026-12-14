@@ -157,7 +157,7 @@ class Chat extends Component
 
             // Make sure message does not belong to auth
 
-            $peerParticipant = Wirechat::participantModelClass()::find($event['message']['participant_id']);
+            $peerParticipant = $this->conversation->participants()->find($event['message']['participant_id'] ?? null);
 
             if ($peerParticipant?->isParticipantable($this->auth)) {
                 return null;
@@ -643,7 +643,7 @@ class Chat extends Component
         abort_unless(auth()->check(), 401);
 
         // make sure user owns message OR allow if is admin in group
-        abort_unless($message->ownedBy($this->auth) || ($authParticipant->isAdmin() && $this->conversation->isGroup()), 403);
+        abort_unless($message->ownedBy($this->auth) || ($authParticipant?->isAdmin() && $this->conversation->isGroup()), 403);
 
         // make sure user belongs to conversation from the message
         // We are checking the $message->conversation for extra security because the  might be tempered with
